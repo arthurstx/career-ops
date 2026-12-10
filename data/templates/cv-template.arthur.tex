@@ -1,0 +1,142 @@
+%-------------------------
+% Career-Ops LaTeX CV Template — personal variant (Arthur), pt-BR
+% Lives in data/templates/ (user layer): node update-system.mjs never touches it.
+% Based on: Gabriel Sison / sb2nov resume template
+% License: MIT
+%------------------------
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%  Random Stuff %%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass[{{PAPER}},11pt]{article}
+\usepackage[utf8]{inputenc}
+% T1 + lmodern: keeps "_" and "~" in the PDF text layer and Type 1 fonts
+% with a ToUnicode map (see upstream templates/cv-template.tex).
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{latexsym}
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage{marvosym}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{verbatim}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage[brazilian]{babel}
+\usepackage{tabularx}
+% \usepackage{fontawesome}  % removed: icons not required (prevents missing package on minimal installs)
+\usepackage{multicol}
+\setlength{\multicolsep}{-3.0pt}
+\setlength{\columnsep}{-1pt}
+\input{glyphtounicode}
+\pagestyle{fancy}
+\fancyhf{} % clear all header and footer fields
+\fancyfoot{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+% Adjust margins
+\addtolength{\oddsidemargin}{-0.6in}
+\addtolength{\evensidemargin}{-0.5in}
+\addtolength{\textwidth}{1.19in}
+\addtolength{\topmargin}{-.7in}
+\addtolength{\textheight}{1.4in}
+\urlstyle{same}
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+% Sections formatting (inspirado no template de referência)
+\titleformat{\section}{
+  \vspace{-4pt}\scshape\raggedright\large
+}{}{0em}{}[\color{black}\titlerule \vspace{-5pt}]
+% Ensure that generate pdf is machine readable/ATS parsable
+\pdfgentounicode=1
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%  Commands  %%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\resumeItem}[1]{
+  \item\small{
+    {#1 \vspace{-3pt}}
+  }
+}
+\newcommand{\resumeSubheading}[4]{
+  \vspace{-3pt}\item
+    \begin{tabular*}{1.0\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      \textbf{#1} & \textbf{\small #2} \\
+      \textit{\small#3} & \textit{\small #4} \\
+    \end{tabular*}\vspace{-7pt}
+}
+\newcommand{\resumeSubheadingContinue}[2]{
+  \vspace{-3pt}
+    \begin{tabular*}{1.0\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      \textit{\small#1} & \textit{\small #2} \\
+    \end{tabular*}\vspace{-7pt}
+}
+\newcommand{\resumeProjectHeading}[2]{
+  \vspace{-3pt}\item
+    \begin{tabular*}{1.0\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      \textbf{#1} & \textbf{\small #2} \\
+    \end{tabular*}\vspace{-7pt}
+}
+\newcommand{\resumeSubItem}[1]{\resumeItem{#1}\vspace{0pt}}
+\renewcommand\labelitemi{$\vcenter{\hbox{\tiny$\bullet$}}$}
+\renewcommand\labelitemii{$\vcenter{\hbox{\tiny$\bullet$}}$}
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.0in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{0pt}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%  Cabeçalho  %%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+  \begin{center}
+    % NOME
+    {\Huge\scshape {{NAME}}} \\ \vspace{1pt}
+    % LINHA DE CONTATO (telefone · local · email · linkedin · github)
+    \small {{CONTACT_LINE}}
+    \vspace{4pt}
+  \end{center}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%  SUMMARY  %%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Resumo Profissional}
+\vspace{-5pt}
+\small {{SUMMARY}}
+\vspace{2pt}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%  Experience  %%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Banner literals (Experience, PROJECTS, Education, Technical Skills, END) are
+% the markers cv-sections-core.mjs matches; keep them in English.
+\section{Experiência Profissional}
+  \resumeSubHeadingListStart
+{{EXPERIENCE}}
+  \resumeSubHeadingListEnd
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%  PROJECTS  %%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Same note as above: "PROJECTS" here is the stripEmptySections marker, kept
+% in English; the visible title below is localized.
+\section{Projetos Selecionados}
+\resumeSubHeadingListStart
+{{PROJECTS}}
+\resumeSubHeadingListEnd
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%  Education  %%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% NOTE: this banner's "Education" literal is the marker cv-sections-core.mjs
+% matches to strip a bare section when payload.education is empty (#1879) —
+% keep it in English even though \section{} below is localized to Portuguese.
+% Placed after Experience/Projects to match cv.md's own heading order — the
+% HTML template (build-cv-html.mjs path) hard-fails generation on divergence
+% (generate-pdf.mjs's validateCvSectionOrder, #1646); this template has no such
+% gate, but the same order keeps both CV outputs consistent with each other.
+\section{Formação Acadêmica}
+  \resumeSubHeadingListStart
+{{EDUCATION}}
+  \resumeSubHeadingListEnd
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%  Technical Skills  %%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Skills Técnicas}
+\vspace{-7pt}
+\begin{itemize}[leftmargin=0.15in, label={}]
+\small{\item{%
+{{SKILLS}}
+}}
+\end{itemize}
+
+%%%%  END  %%%%
+
+\end{document}
