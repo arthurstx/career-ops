@@ -11,14 +11,15 @@ Export a tailored, ATS-optimized CV as a `.tex` file and compile it to PDF via `
 5. Detect JD language → CV language (EN default)
 6. Detect role archetype → adapt framing
 7. Rewrite Professional Summary injecting JD keywords (same rules as `pdf` mode — NEVER invent skills)
-8. Select top 3-4 most relevant projects for the offer
-9. Reorder experience bullets by JD relevance
-10. Inject keywords naturally into existing achievements
-11. Build a JSON payload (see schema below) and write to `/tmp/cv-{candidate}-{company}.json`
-12. Run: `node build-cv-latex.mjs /tmp/cv-{candidate}-{company}.json output/cv-{candidate}-{company}-{YYYY-MM-DD}.tex`
-13. Run: `node generate-latex.mjs output/cv-{candidate}-{company}-{YYYY-MM-DD}.tex output/cv-{candidate}-{company}-{YYYY-MM-DD}.pdf`
+8. Build a Core Competencies list (6-8 keyword phrases from the JD, prioritizing skills `cv.md` already supports — same rule as `pdf` mode step 12: never a `gap` skill)
+9. Select top 3-4 most relevant projects for the offer
+10. Reorder experience bullets by JD relevance
+11. Inject keywords naturally into existing achievements
+12. Build a JSON payload (see schema below) and write to `/tmp/cv-{candidate}-{company}.json`
+13. Run: `node build-cv-latex.mjs /tmp/cv-{candidate}-{company}.json output/cv-{candidate}-{company}-{YYYY-MM-DD}.tex`
+14. Run: `node generate-latex.mjs output/cv-{candidate}-{company}-{YYYY-MM-DD}.tex output/cv-{candidate}-{company}-{YYYY-MM-DD}.pdf`
     *(Replace `{candidate}`, `{company}`, `{YYYY-MM-DD}` with actual values.)*
-14. Report: .tex path, .pdf path, file sizes, section count, keyword coverage %
+15. Report: .tex path, .pdf path, file sizes, section count, keyword coverage %
 
 **Requires:** `tectonic` (preferred — `brew install tectonic`, auto-downloads packages) or `pdflatex` (MiKTeX / TeX Live) on PATH.
 
@@ -26,6 +27,14 @@ Export a tailored, ATS-optimized CV as a `.tex` file and compile it to PDF via `
 
 - **Localized section titles are fine.** The validator counts `\section{}` blocks instead of matching English titles, so a Spanish/French/German CV (e.g. `\section{Educación}`) validates normally.
 - **CJK (Japanese / Chinese / Korean) is NOT supported on this path yet.** The template is a pdfLaTeX / Computer-Modern setup with no CJK font, so kana/kanji/hangul cannot render. `generate-latex.mjs` detects CJK characters and stops with guidance. For a Japanese CV, use `pdf` mode (HTML → PDF), which renders CJK via a `lang="ja"` font fallback.
+
+## Section order
+
+Keep the payload's implicit section order (summary → competencies → experience →
+projects → education → skills, matching the shipped template) aligned with
+`cv.md`'s own heading order. `generate-latex.mjs` has no automated order check
+(unlike the HTML path's `validateCvSectionOrder`, #1646), so this is enforced
+by convention only — don't silently scramble it.
 
 ## JSON Input Schema
 
@@ -38,6 +47,8 @@ Write a JSON file with this structure. `build-cv-latex.mjs` handles template mer
   "email": { "url": "jane@example.com", "display": "jane@example.com" },
   "linkedin": { "url": "https://linkedin.com/in/janesmith", "display": "linkedin.com/in/janesmith" },
   "github": { "url": "https://github.com/janesmith", "display": "github.com/janesmith" },
+  "summary": "Personalized summary with JD keywords injected (honest vs cv.md).",
+  "competencies": ["RAG Pipelines", "LLMOps", "Kubernetes & Docker"],
   "education": [
     {
       "institution": "University Name",
@@ -88,6 +99,8 @@ Write a JSON file with this structure. `build-cv-latex.mjs` handles template mer
 | `linkedin.display` | string | Display text only (no scheme) |
 | `github.url` | string | Full URL with scheme for `\href{}` (sanitized via sanitizeUrl, not LaTeX-escaped) |
 | `github.display` | string | Display text only (no scheme) |
+| `summary` | string | Personalized summary with keywords (renders under "Resumo Profissional" / "Professional Summary") |
+| `competencies` | string[] | 6-8 keyword phrases, comma-joined under "Competências Principais" / "Core Competencies" |
 | `education[].institution` | string | From cv.md Education |
 | `education[].location` | string | Institution location |
 | `education[].degree` | string | Degree name |
@@ -129,7 +142,7 @@ Write a JSON file with this structure. `build-cv-latex.mjs` handles template mer
 ## ATS Rules (same as pdf mode)
 
 - Single-column layout (enforced by template)
-- Standard section headers: Education, Work Experience, Personal Projects, Technical Skills
+- Standard section headers: Professional Summary, Core Competencies, Work Experience, Personal Projects, Education, Technical Skills (or localized equivalents — the validator counts `\section{}` blocks, not English text)
 - UTF-8, machine-readable via `\pdfgentounicode=1`
 - Keywords distributed: first bullet of each role, skills section
 - No images, no graphics, no color in body text
@@ -148,6 +161,7 @@ Same ethical rules as `modes/pdf.md`:
 The generated `.tex` file uses only standard CTAN packages (no custom or bundled dependencies):
 
 - `latexsym`, `fullpage`, `titlesec`, `marvosym`, `color`, `verbatim`, `enumitem`
-- `hyperref`, `fancyhdr`, `babel`, `tabularx`, `fontawesome5`, `multicol`, `glyphtounicode`
+- `hyperref`, `fancyhdr`, `babel`, `tabularx`, `multicol`, `glyphtounicode`
+- `fontawesome` is intentionally NOT used (the shipped template comments it out) — it's a common missing-package failure on minimal TeX installs, and the template has no icons that need it
 
 Upload the `.tex` file directly to Overleaf — compiles with no extra configuration.

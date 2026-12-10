@@ -54,24 +54,36 @@
 
 ## PDF Design
 
-- **Fonts**: Space Grotesk (headings, 600-700) + DM Sans (body, 400-500)
-- **Fonts self-hosted**: `fonts/`
-- **Header**: name in Space Grotesk 24px bold + gradient line `linear-gradient(to right, hsl(187,74%,32%), hsl(270,70%,45%))` 2px + contact row
-- **Section headers**: Space Grotesk 13px, uppercase, letter-spacing 0.05em, color cyan primary
-- **Body**: DM Sans 11px, line-height 1.5
-- **Company names**: accent purple color `hsl(270,70%,45%)`
+The base `cv-template.html` (this project's active default) now mirrors the
+`cv-template.tex` / LaTeX look — monochrome, serif, tabular-style, no accent
+color by default. Both are themeable per-candidate via `config/profile.yml`
+`style:` (see `theme-style.mjs`); a profile without a `style:` block renders
+these defaults unchanged.
+
+- **Fonts**: Liberation Serif (metric-compatible with Times New Roman) throughout — headings and body alike. Static font, ATS-safe (see the template's font-extraction comment).
+- **Header**: name in small-caps, 26px bold, no color/gradient — plain black, mirroring `\Huge\scshape` in the LaTeX template
+- **Section headers**: 13px, small-caps, letter-spacing 0.04em, plain black text with a thin black rule underneath (mirrors `\titlerule`)
+- **Body**: 11px, line-height 1.5
+- **Company / project / institution names**: bold black (no accent hue)
+- **Role & location line**: italic, two-column (role left, location right) — mirrors the LaTeX `\resumeSubheading`'s italic second line
+- **Core Competencies**: plain bordered tags (no fill color)
 - **Margins**: 0.6in
 - **Background**: pure white
 
-## Section order (optimized "6-second recruiter scan")
+To restore a colored/accented look for a specific candidate, set `style.accent_color` / `style.font_family` in `config/profile.yml` — never hardcode color back into the template for one user.
 
-1. Header (large name, gradient, contact, portfolio link)
+## Section order
+
+**Must match `cv.md`'s own heading order** (Summary → Competencies → Experience → Projects → Education → Skills, certifications wherever `cv.md` places its credentials section) — `generate-pdf.mjs`'s `validateCvSectionOrder` hard-fails PDF generation if the rendered order diverges from `cv.md` (pass `--allow-reorder` only for a deliberate JD-driven reorder, e.g. Projects moved ahead of Education for a technical-heavy role — see #1646). The section list below is the shipped template's default order; if you reorder the template's own section blocks, keep them in the same relative order as `cv.md`'s headings.
+
+1. Header (large name, contact line)
 2. Professional Summary (3-4 lines, keyword-dense)
 3. Core Competencies (6-8 keyword phrases in flex-grid)
 4. Work Experience (reverse chronological)
 5. Projects (top 3-4 most relevant)
-6. Education & Certifications
-7. Skills (languages + technical)
+6. Certifications
+7. Education
+8. Skills (languages + technical)
 
 ## Keyword injection strategy (ethical, truth-based)
 

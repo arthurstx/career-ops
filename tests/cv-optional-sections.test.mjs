@@ -17,8 +17,13 @@ import { stripEmptySections } from '../cv-sections-core.mjs';
 
 console.log('\ncv-sections-core.mjs — optional sections leave no bare header');
 
-const EMPTY = { projects: [], education: [], certifications: [] };
-const FULL = { projects: [{ name: 'P' }], education: [{ degree: 'D' }], certifications: [{ title: 'C' }] };
+const EMPTY = { projects: [], education: [], certifications: [], competencies: [] };
+const FULL = {
+  projects: [{ name: 'P' }],
+  education: [{ degree: 'D' }],
+  certifications: [{ title: 'C' }],
+  competencies: ['C1'],
+};
 
 function check(label, actual, expected) {
   if (actual === expected) pass(label);
@@ -31,7 +36,12 @@ function check(label, actual, expected) {
 const TEMPLATES = [
   { file: 'templates/cv-template.html', format: 'html', after: 'SKILLS', hasCertifications: true },
   { file: 'templates/resume-template.html', format: 'html', after: 'SKILLS', hasCertifications: false },
-  { file: 'templates/cv-template.tex', format: 'tex', after: 'Technical Skills', hasCertifications: false },
+  // This project's cv-template.tex is localized to Portuguese (pt output) —
+  // the final \section{} title is "Skills Técnicas", not the upstream default
+  // "Technical Skills". The strip-boundary markers themselves stay in English
+  // (see the banner comments in cv-template.tex); only the visible titles
+  // are translated.
+  { file: 'templates/cv-template.tex', format: 'tex', after: 'Skills Técnicas', hasCertifications: false },
 ];
 
 for (const { file, format, after, hasCertifications } of TEMPLATES) {
@@ -48,6 +58,11 @@ for (const { file, format, after, hasCertifications } of TEMPLATES) {
   if (hasCertifications) {
     check(`${name}: empty payload removes the certifications block`, stripped.includes(certificationsMarker), false);
   }
+  // Competencies duplicate the Skills section for candidates whose grid would
+  // just restate their stack, so an empty grid must leave no bare header either.
+  const competenciesMarker = format === 'html' ? '<!-- CORE COMPETENCIES -->' : 'COMPETENCIES';
+  check(`${name}: empty payload removes the competencies block`, stripped.includes(competenciesMarker), false);
+
   check(`${name}: the section after certifications survives`, stripped.includes(after), true);
   check(`${name}: {{EXPERIENCE}} is untouched`, stripped.includes('{{EXPERIENCE}}'), true);
 

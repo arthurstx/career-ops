@@ -60,6 +60,11 @@ function buildSkills(categories) {
   }).filter(Boolean).join('\n');
 }
 
+function buildCompetencies(entries) {
+  if (!Array.isArray(entries) || entries.length === 0) return '';
+  return entries.filter(Boolean).map(t => escapeLatex(String(t))).join(', ');
+}
+
 async function main() {
   const args = process.argv.slice(2);
 
@@ -137,6 +142,8 @@ async function main() {
     LINKEDIN_DISPLAY: escapeLatex(linkedinDisplay),
     GITHUB_URL: githubUrl,
     GITHUB_DISPLAY: escapeLatex(githubDisplay),
+    SUMMARY: escapeLatex(payload.summary || ''),
+    COMPETENCIES: buildCompetencies(payload.competencies),
     EDUCATION: buildEducation(payload.education),
     EXPERIENCE: buildExperience(payload.experience),
     PROJECTS: buildProjects(payload.projects),
@@ -192,6 +199,8 @@ async function runSelfTest() {
     email: { url: 'test@example.com', display: 'test@example.com' },
     linkedin: { url: 'https://linkedin.com/in/test', display: 'linkedin.com/in/test' },
     github: { url: 'https://github.com/test', display: 'github.com/test' },
+    summary: 'Test engineer focused on automated pipelines and reliability.',
+    competencies: ['CI/CD', 'Test Automation', 'Python'],
     education: [{
       institution: 'Test University',
       location: 'City, State',
@@ -254,6 +263,8 @@ async function runSelfTest() {
     LINKEDIN_DISPLAY: escapeLatex(linkedinDisplay),
     GITHUB_URL: githubUrl,
     GITHUB_DISPLAY: escapeLatex(githubDisplay),
+    SUMMARY: escapeLatex(sample.summary || ''),
+    COMPETENCIES: buildCompetencies(sample.competencies),
     EDUCATION: buildEducation(sample.education),
     EXPERIENCE: buildExperience(sample.experience),
     PROJECTS: buildProjects(sample.projects),

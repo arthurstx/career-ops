@@ -41,14 +41,21 @@ const PATTERNS = {
     projects: new RegExp(String.raw`<!--\s+PROJECTS\s+-->[\s\S]*?` + HTML_BOUNDARY),
     education: new RegExp(String.raw`<!--\s+EDUCATION\s+-->[\s\S]*?` + HTML_BOUNDARY),
     certifications: new RegExp(String.raw`<!--\s+CERTIFICATIONS\s+-->[\s\S]*?` + HTML_BOUNDARY),
+    competencies: new RegExp(String.raw`<!--\s+CORE COMPETENCIES\s+-->[\s\S]*?` + HTML_BOUNDARY),
   },
   tex: {
     projects: new RegExp(String.raw`%{4,}\s+PROJECTS\s+%{4,}[\s\S]*?` + TEX_BOUNDARY),
     education: new RegExp(String.raw`%{4,}\s+Education\s+%{4,}[\s\S]*?` + TEX_BOUNDARY),
+    // The banner carries a localized subtitle after the all-caps key, so the
+    // key alone anchors the match rather than the full banner text.
+    competencies: new RegExp(String.raw`%{4,}\s+COMPETENCIES[^\n]*?%{4,}[\s\S]*?` + TEX_BOUNDARY),
   },
 };
 
-export const OPTIONAL_SECTIONS = ['projects', 'education', 'certifications'];
+// Competency grids are the fourth optional section: when the candidate's Skills
+// section already lists the same technologies, the grid is pure duplication and
+// the payload omits it.
+export const OPTIONAL_SECTIONS = ['projects', 'education', 'certifications', 'competencies'];
 
 export function isEmptySection(payload, section) {
   const entries = payload?.[section];
