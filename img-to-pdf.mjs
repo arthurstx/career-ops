@@ -24,11 +24,13 @@
  * the script errors out rather than silently clobbering a PDF.
  */
 
-import { chromium } from 'playwright';
 import { resolve, dirname, extname } from 'path';
 import { readFile, writeFile, mkdir } from 'fs/promises';
 import { existsSync } from 'fs';
-import { fileURLToPath } from 'url';
+import { isMainModule } from './lib/is-main-module.mjs';
+import { browserLaunchOptions } from './lib/browser-launch.mjs';
+import { getCareerOpsRoot } from './path-resolver.mjs';
+import { pathIsInsideCanonical, resolveWorkspaceRootFor } from './tracker-utils.mjs';
 
 const MIME_TYPES = {
   '.png': 'image/png',
@@ -99,9 +101,10 @@ function usage() {
  *
  * @param {string} inputPath - Absolute path to the source image.
  * @param {string} outputPath - Absolute path to write the PDF to.
+ * @param {{force?: boolean}} options - Whether an existing PDF may be overwritten.
  * @returns {Promise<{outputPath: string, size: number, width: number, height: number}>}
  */
-export async function convertImageToPdf(inputPath, outputPath) {
+export async function convertImageToPdf(inputPath, outputPath, { force = false } = {}) {
   const mimeType = detectMimeType(inputPath);
   if (!mimeType) {
     throw new Error(`Unsupported image type: ${extname(inputPath) || '(no extension)'}. Supported: ${Object.keys(MIME_TYPES).join(', ')}`);
@@ -126,7 +129,10 @@ export async function convertImageToPdf(inputPath, outputPath) {
 
   await mkdir(dirname(outputPath), { recursive: true });
 
-  const browser = await chromium.launch({ headless: true });
+  // After argv checks. A static import made --help and a missing path wait
+  // on playwright, and crash when the package was not installed.
+  const { chromium } = await import('playwright');
+  const browser = await chromium.launch(browserLaunchOptions({ headless: true }, { localContentOnly: true }));
   try {
     const page = await browser.newPage();
     await page.setContent(html, { waitUntil: 'load' });
@@ -135,7 +141,7 @@ export async function convertImageToPdf(inputPath, outputPath) {
       await page.waitForFunction(() => {
         const img = document.getElementById('career-ops-img');
         return !!img && img.complete && img.naturalWidth > 0 && img.naturalHeight > 0;
-      }, { timeout: 10000 });
+      }, undefined, { timeout: 10000 });
     } catch (err) {
       throw new Error(`Image failed to decode within 10s (unreadable or corrupt file?): ${inputPath}`);
     }
@@ -158,7 +164,7 @@ export async function convertImageToPdf(inputPath, outputPath) {
       printBackground: true,
     });
 
-    await writeFile(outputPath, pdfBuffer);
+    await writeFile(outputPath, pdfBuffer, { flag: force ? 'w' : 'wx' });
 
     return { outputPath, size: pdfBuffer.length, width, height };
   } finally {
@@ -204,6 +210,24 @@ function selfTest() {
   console.log('img-to-pdf self-test OK (mime detection + arg parsing)');
 }
 
+/**
+ * True when the PDF destination is inside the tracker workspace, after links
+ * are resolved.
+ *
+ * generate-pdf.mjs refuses an output outside the same boundary before Chromium
+ * writes through it (isWorkspaceOutputPath). This script writes the artefact
+ * the user uploads, and it accepted any path it was handed, so a mode that
+ * derived the name from a posting or a model reply could write outside the data
+ * root.
+ *
+ * @param {string} outputPath - Absolute destination.
+ * @param {string} [workspaceRoot] - Root the destination must stay inside.
+ * @returns {boolean}
+ */
+export function isWorkspaceOutput(outputPath, workspaceRoot = resolveWorkspaceRootFor(getCareerOpsRoot())) {
+  return pathIsInsideCanonical(outputPath, workspaceRoot);
+}
+
 async function main() {
   const args = process.argv.slice(2);
 
@@ -232,6 +256,15 @@ async function main() {
     console.error(`❌ Image not found: ${inputPath}`);
     process.exit(1);
   }
+  // The same boundary generate-pdf.mjs enforces on its own output: the PDF
+  // belongs in the tracker workspace, not wherever a posting or a model reply
+  // pointed the name. Resolving links matters here — an output/ directory that
+  // is a link to another location is inside by spelling and outside by fact.
+  const workspaceRoot = resolveWorkspaceRootFor(getCareerOpsRoot());
+  if (!isWorkspaceOutput(outputPath, workspaceRoot)) {
+    console.error(`❌ Refusing to write the PDF outside the tracker workspace: ${outputPath}`);
+    process.exit(1);
+  }
 
   if (existsSync(outputPath) && !parsed.force) {
     console.error(`❌ Output already exists: ${outputPath}`);
@@ -243,7 +276,7 @@ async function main() {
   console.log(`📁 Output: ${outputPath}`);
 
   try {
-    const result = await convertImageToPdf(inputPath, outputPath);
+    const result = await convertImageToPdf(inputPath, outputPath, { force: parsed.force });
     console.log(`✅ PDF generated: ${result.outputPath}`);
     console.log(`📐 Page size: ${result.width}x${result.height}px`);
     console.log(`📦 Size: ${(result.size / 1024).toFixed(1)} KB`);
@@ -253,7 +286,7 @@ async function main() {
   }
 }
 
-const isMain = process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1]);
+const isMain = isMainModule(import.meta.url);
 if (isMain) {
   main();
 }
